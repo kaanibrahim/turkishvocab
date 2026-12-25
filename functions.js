@@ -25,16 +25,22 @@ function shuffle(array) {
     return array;
 }
 
+// The look of each state ("selected", "correct", "wrong", "matched") is in styles.css
+function setCardState(card, state) {
+    card.dataset.state = state;
+    card.setAttribute("aria-pressed", String(state === "selected"));
+}
+
 function selectCard(cardID) {
     const card = document.getElementById(cardID);
     const cardId = String(cardID);
-    if (!card || resolvingCards.has(cardId) || matchedCards.has(cardId) || card.style.visibility === "hidden") {
+    if (!card || resolvingCards.has(cardId) || matchedCards.has(cardId)) {
         return;
     }
 
     if (selectedCards.includes(cardId)) {
         selectedCards = selectedCards.filter(id => id !== cardId);
-        card.style.backgroundColor = "white";
+        setCardState(card, "");
         return;
     }
 
@@ -43,7 +49,7 @@ function selectCard(cardID) {
     }
 
     selectedCards.push(cardId);
-    card.style.backgroundColor = "lightgray";
+    setCardState(card, "selected");
     if (selectedCards.length === 2) {
         const pairCardIds = [...selectedCards];
         selectedCards = [];
@@ -72,8 +78,7 @@ function arrangeWords(words) {
 
         cardElement.children[0].textContent = englishWord;
         cardElement.dataset.pairId = String(pairId);
-        cardElement.style.backgroundColor = "white";
-        cardElement.style.visibility = "visible";
+        setCardState(cardElement, "");
     });
 
     rightCards.forEach((cardId, index) => {
@@ -83,8 +88,7 @@ function arrangeWords(words) {
 
         cardElement.children[0].textContent = turkishWord;
         cardElement.dataset.pairId = String(pairId);
-        cardElement.style.backgroundColor = "white";
-        cardElement.style.visibility = "visible";
+        setCardState(cardElement, "");
     });
 
     selectedCards = [];
@@ -101,18 +105,18 @@ async function resolveSelectedPair(pairCardIds) {
         || firstPair[1].trim() === secondPair[1].trim();
 
     pairCardIds.forEach(cardId => resolvingCards.add(cardId));
-    firstCard.style.backgroundColor = isMatch ? "lightgreen" : "lightcoral";
-    secondCard.style.backgroundColor = isMatch ? "lightgreen" : "lightcoral";
+    setCardState(firstCard, isMatch ? "correct" : "wrong");
+    setCardState(secondCard, isMatch ? "correct" : "wrong");
     await new Promise(resolve => setTimeout(resolve, 500));
 
     if (isMatch) {
         pairCardIds.forEach(cardId => {
             matchedCards.add(cardId);
-            document.getElementById(cardId).style.visibility = "hidden";
+            setCardState(document.getElementById(cardId), "matched");
         });
     } else {
         pairCardIds.forEach(cardId => {
-            document.getElementById(cardId).style.backgroundColor = "white";
+            setCardState(document.getElementById(cardId), "");
         });
     }
     pairCardIds.forEach(cardId => resolvingCards.delete(cardId));
