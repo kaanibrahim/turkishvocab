@@ -1,31 +1,142 @@
 * {
-    text-align: center;
+    box-sizing: border-box;
     touch-action: manipulation;
 }
 
-.card {
-    border: 1px solid lightgray;
-    border-radius: 8px;
-    padding: 10px;
-    margin: 10px;
-    width: 30vw;
-    max-width: 200px;
-    box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.1);
+html {
+    height: 100%;
 }
 
-.card:hover {
-    cursor: pointer;
+body {
+    min-height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: #19b0a8;
+    color: #0b3b3a;
+    font: 400 18px/1.4 Gabarito, system-ui, sans-serif;
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 752px;
+    margin: 0 auto;
+    padding: clamp(20px, 5vh, 56px) 16px 24px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: clamp(20px, 4vh, 36px);
+}
+
+h1 {
+    margin: 0;
+    font: 600 clamp(28px, 8vw, 52px)/1.05 Fredoka, Gabarito, system-ui, sans-serif;
+}
+
+header p {
+    margin: 6px 0 0;
+}
+
+#score {
+    flex: none;
+    padding: 8px clamp(12px, 3vw, 18px);
+    border-radius: 12px;
+    background: #0b3b3a;
+    color: #fff;
+    font-weight: 600;
+    font-size: clamp(17px, 4.4vw, 20px);
+    font-variant-numeric: tabular-nums;
 }
 
 #card-container {
     display: grid;
-    grid-template-columns: auto auto;
-    justify-content: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px clamp(14px, 3vw, 24px);
 }
 
-#score {
+/* CARDS */
+.card {
+    min-height: clamp(72px, 11vh, 100px);
+    padding: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: #0b3b3a;
+    box-shadow: 6px 6px 0 #0a7f7a;
+    font: 800 clamp(19px, 4.4vw, 28px)/1.15 Gabarito, system-ui, sans-serif;
+    overflow-wrap: break-word;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s, opacity 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.card.english {
+    background: #ffe27a;
+}
+
+@media (hover: hover) {
+    .card:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 8px 8px 0 #0a7f7a;
+    }
+}
+
+.card:focus-visible {
+    outline: 4px solid #0b3b3a;
+    outline-offset: 3px;
+}
+
+.card[data-state="selected"] {
+    background: #0b3b3a;
+    color: #fff;
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0 #0a7f7a;
+}
+
+.card[data-state="correct"] {
+    background: #b9f27c;
+}
+
+.card[data-state="wrong"] {
+    background: #d92b3a;
+    color: #fff;
+    animation: shake 0.35s;
+}
+
+.card[data-state="matched"] {
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.9);
+}
+
+@keyframes shake {
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+#skyline {
     display: block;
-    margin: 1rem;
-    font-size: 1.25rem;
-    font-weight: bold;
+    flex: none;
+    width: 100%;
+    height: max(110px, 13.2vw, 18vh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
+        animation: none !important;
+    }
+}
+
+/* Small phones: the longest words still fit on one line */
+@media (max-width: 350px) {
+    .card {
+        padding: 8px 4px;
+        font-size: 17px;
+    }
 }
